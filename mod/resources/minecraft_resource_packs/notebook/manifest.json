@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Vanilla Notebook",
+    "description": "Book art and font of the Vanilla Notebook mod. Installed by the mod.",
+    "uuid": "5ed1630f-f276-43a2-ac59-c5ba90c25e54",
+    "version": [
+      0,
+      9,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b6be8508-3978-4f6f-b6fa-3daa161b2434",
+      "version": [
+        0,
+        9,
+        0
+      ]
+    }
+  ]
+}

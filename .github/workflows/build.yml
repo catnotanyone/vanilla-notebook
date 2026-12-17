@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: "28.2.13676358"   # r28c
+  PRELOADER_REPO: LiteLDev/preloader-android
+  PRELOADER_REF: 5d108da350ce3e7f13f51415f81e65344ecd5d14
+
+jobs:
+  mod:
+    name: Vanilla Notebook mod
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Logic tests (host, with sanitizers)
+        run: |
+          clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Imod/src mod/tests/host_test.cpp -o "$RUNNER_TEMP/host_test" -lz
+          "$RUNNER_TEMP/host_test"
+
+      - name: Get preloader-android headers
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.PRELOADER_REPO }}
+          ref: ${{ env.PRELOADER_REF }}
+          path: .deps/preloader-android
+
+      - name: Install the Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Build and package the .mcmod
+        working-directory: mod
+        run: |
+          sh build.sh
+          python3 package.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Notebook-mcmod
+          path: mod/build/Notebook.mcmod
+          archive: false
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mod]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dist/*.mcmod
+          generate_release_notes: true

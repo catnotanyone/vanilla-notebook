@@ -1,0 +1,17 @@
+format = 4
+id = "github.com/catnotanyone/vanilla-notebook"
+version = "0.10.1"
+
+[info]
+name = "Vanilla Notebook"
+description = "A notebook with pages and several books. Port of the Java mod Vanilla Notebook by Juniper (MIT). Open it with the key or the on-screen button (Mod Menu)."
+tags = ["utility"]
+logo = "https://raw.githubusercontent.com/catnotanyone/vanilla-notebook/refs/heads/main/mod/assets/icon.png"
+
+[[variants.""]]
+side = "client"
+platform = "android-arm64"
+
+[[variants."".assets]]
+type = "mcmod"
+urls = ["https://{{id}}/releases/download/v{{version}}/Notebook.mcmod"]
