@@ -185,7 +185,7 @@ private:
 // <...>/files/mods/xyz -> <...>/files/games/com.mojang (the launcher keeps the game data in its own folder).
 inline std::optional<std::string> findComMojang(const std::string& modRoot) {
     std::vector<std::string> candidates;
-    const size_t at = modRoot.find("/files/");
+    const size_t at = modRoot.rfind("/files/");  // last one: the path itself may contain /files/ (Termux tmp dir)
     if (at != std::string::npos) candidates.push_back(modRoot.substr(0, at + 7) + "games/com.mojang");
     candidates.push_back("/storage/emulated/0/Android/data/org.levimc.launcher/files/games/com.mojang");
     candidates.push_back("/storage/emulated/0/games/com.mojang");

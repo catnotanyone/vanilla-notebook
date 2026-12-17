@@ -70,3 +70,5 @@ Testing/
 mod/build/*
 HANDOFF.md
 .ruff_cache/*
+__pycache__/
+*.pyc

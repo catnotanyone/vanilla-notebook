@@ -13,21 +13,31 @@
 
 namespace nb::json {
 
+struct Member;
+
 struct Value {
     enum class Type { Null, Bool, Number, String, Array, Object } type = Type::Null;
     bool b = false;
     double num = 0;
     std::string str;
     std::vector<Value> arr;
-    std::vector<std::pair<std::string, Value>> obj;
+    std::vector<Member> obj;  // Member is completed below: pair<string, Value> can't be built while Value is incomplete
 
-    const Value* find(std::string_view key) const {
-        if (type != Type::Object) return nullptr;
-        for (const auto& kv : obj)
-            if (kv.first == key) return &kv.second;
-        return nullptr;
-    }
+    inline const Value* find(std::string_view key) const;
 };
+
+struct Member {
+    std::string first;
+    Value second;
+    Member(std::string k, Value v) : first(std::move(k)), second(std::move(v)) {}
+};
+
+inline const Value* Value::find(std::string_view key) const {
+    if (type != Type::Object) return nullptr;
+    for (const auto& kv : obj)
+        if (kv.first == key) return &kv.second;
+    return nullptr;
+}
 
 inline std::string quote(std::string_view s) {
     static const char* hex = "0123456789abcdef";
